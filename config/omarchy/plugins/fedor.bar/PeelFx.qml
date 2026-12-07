@@ -77,13 +77,13 @@ Item {
     yScale: fx.horizontal ? 1 + fx.stretch * 0.045 : 1 - fx.stretch * 0.025
   }
 
-  // Mask source: the drop shape, rendered offscreen in the panel's window.
+  // Mask source: the drop shape, rendered offscreen only while animating.
   Item {
     id: dropMask
     width: fx.card ? fx.card.width : 0
     height: fx.card ? fx.card.height : 0
     visible: false
-    layer.enabled: true
+    layer.enabled: !!(fx.card && fx.card.layer.enabled && width > 0 && height > 0)
 
     Rectangle {
       x: fx.dropRect.x
@@ -156,7 +156,9 @@ Item {
   }
 
   function settle() {
-    card.layer.enabled = false
+    wobbleAnim.stop()
+    neckAnim.stop()
+    if (card) card.layer.enabled = false
     reveal = 1
     stretch = 0
     neck = 0
@@ -169,8 +171,8 @@ Item {
     reveal = 0
     stretch = 0
     neck = switching ? 0 : 1
-    card.layer.enabled = true
-    openAnim.duration = switching ? 360 : 620
+    if (card && card.width > 0 && card.height > 0) card.layer.enabled = true
+    openAnim.duration = switching ? 260 : 420
     openAnim.restart()
     wobbleAnim.restart()
     if (!switching) neckAnim.restart()
@@ -186,29 +188,29 @@ Item {
       settle()
       return
     }
-    card.layer.enabled = true
+    if (card && card.width > 0 && card.height > 0) card.layer.enabled = true
     closeAnim.restart()
   }
 
   NumberAnimation {
     id: openAnim
     target: fx; property: "reveal"; from: 0; to: 1
-    duration: 520; easing.type: Easing.Linear
+    duration: 420; easing.type: Easing.Linear
     onFinished: if (fx.win && fx.win.open) fx.settle()
   }
 
   NumberAnimation {
     id: neckAnim
     target: fx; property: "neck"; from: 1; to: 0
-    duration: 360; easing.type: Easing.InQuad
+    duration: 250; easing.type: Easing.InQuad
   }
 
   SequentialAnimation {
     id: wobbleAnim
-    NumberAnimation { target: fx; property: "stretch"; to: 1; duration: 140; easing.type: Easing.OutQuad }
-    NumberAnimation { target: fx; property: "stretch"; to: -0.55; duration: 190; easing.type: Easing.InOutQuad }
-    NumberAnimation { target: fx; property: "stretch"; to: 0.2; duration: 170; easing.type: Easing.InOutQuad }
-    NumberAnimation { target: fx; property: "stretch"; to: 0; duration: 180; easing.type: Easing.OutQuad }
+    NumberAnimation { target: fx; property: "stretch"; to: 1; duration: 100; easing.type: Easing.OutQuad }
+    NumberAnimation { target: fx; property: "stretch"; to: -0.5; duration: 130; easing.type: Easing.InOutQuad }
+    NumberAnimation { target: fx; property: "stretch"; to: 0.16; duration: 110; easing.type: Easing.InOutQuad }
+    NumberAnimation { target: fx; property: "stretch"; to: 0; duration: 80; easing.type: Easing.OutQuad }
   }
 
   NumberAnimation {

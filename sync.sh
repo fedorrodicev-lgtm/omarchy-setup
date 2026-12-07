@@ -11,11 +11,13 @@ FILES=(
   hypr/input.lua
   hypr/looknfeel.lua
   foot/foot.ini
+  omarchy/branding/foot-screensaver.ini
   omarchy/shell.json
   omarchy/shell.toml
 )
 DIRS=(
   omarchy/themes/ferrari
+  omarchy/plugins/fedor.agents
   omarchy/plugins/fedor.bar
   omarchy/plugins/fedor.tray
   omarchy/plugins/fedor.indicators
@@ -28,9 +30,11 @@ DIRS=(
 BINS=(
   screenshot-window-mac
   gpu-screen-recorder
+  omarchy-launch-screensaver
+  omarchy-screensaver
 )
 # The Monaco 2024 wallpapers (11–14) aren't freely licensed: personal use only.
-EXCLUDE=(--exclude='*.bak.*' --exclude='backgrounds/1[1-4]-*')
+EXCLUDE=(--exclude='*.bak.*' --exclude='__pycache__' --exclude='backgrounds/1[1-4]-*')
 
 for f in "${FILES[@]}"; do
   install -Dm644 "$SRC/$f" "$REPO/config/$f"

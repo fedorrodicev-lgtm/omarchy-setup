@@ -12,17 +12,23 @@ Bar panels open like a liquid drop: it gathers under the icon, drips off the bar
 
 ![Animation: the F1 panel and the calendar flow out of the bar as a drop and get pulled back in](screenshots/panels-drop.gif)
 
+| Boot splash (Plymouth & SDDM) | Idle screensaver (Ferrari theme only) |
+|---|---|
+| ![Ferrari-styled Omarchy boot splash with Giallo Modena and Italian tricolore accent](screenshots/boot-splash.jpg) | ![Minimalist Ferrari Prancing Horse Braille screensaver with Omarchy caption](screenshots/screensaver.jpg) |
+
 ## What's inside
 
 | What | Files |
 |---|---|
-| **Ferrari theme**: red accent `#c8102e`, dark maroon background, Charles Leclerc wallpapers, a VS Code theme, Yaru-red icons | `config/omarchy/themes/ferrari/` |
+| **Ferrari theme**: red accent `#c8102e`, dark maroon background, Charles Leclerc wallpapers, a VS Code theme, Yaru-red icons, custom `unlock.png` for Plymouth/SDDM, and Ferrari-only Braille screensaver art | `config/omarchy/themes/ferrari/` |
+| **Ferrari screensaver**: minimalist Cavallino Rampante Braille art with calm deep-crimson `ttfx` animations, active only when the Ferrari theme is selected (other themes fall back to the stock Omarchy screensaver) | `bin/omarchy-launch-screensaver`, `bin/omarchy-screensaver`, `config/omarchy/branding/foot-screensaver.ini`, `config/omarchy/themes/ferrari/screensaver.txt` |
 | **Glass**: native Hyprland blur behind windows, the bar, menus, and notifications; translucent foot | `config/hypr/looknfeel.lua`, `config/omarchy/shell.toml`, `config/foot/foot.ini` |
 | **Rounded corners** (16px) and tight gaps (3/5) | `config/hypr/looknfeel.lua` |
 | **Animations**: soft ease-out curves, popin with overshoot, workspace slide | `config/hypr/looknfeel.lua` |
 | **Three-island bar**: left, center, and right "pills" | `config/omarchy/plugins/fedor.bar` |
 | **Drop-style bar panels**: a drop gathers under the icon on a "bridge" from the bar, stretches, spreads into a card, and springs into place; on close it gets pulled back in. Works for every dropdown panel (Wi-Fi, Bluetooth, audio, weather, F1, music) without touching `/usr/share` | `config/omarchy/plugins/fedor.bar/PeelFx.qml` |
 | **Stutter-free Wi-Fi**: the stock panel rebuilt the network list for each of the ~25 networks found during a scan, freezing the shell for ~200 ms. The clone batches updates and starts the scan after the animation | `config/omarchy/plugins/fedor.network` |
+| **Stutter-free Agents**: defers limit polling until after the open animation, refreshes only active providers instead of spawning 20+ collectors on open, coalesces file updates, and fixes live Antigravity (Gemini) 5-hour quota reporting | `config/omarchy/plugins/fedor.agents` |
 | **Tray** that expands on hover | `config/omarchy/plugins/fedor.tray` |
 | **Indicators** with animated appearance. They slide out to the left while the center island keeps its right edge, so the recording icon stays under the pointer and a click stops the recording. Night Light, Stay Awake, and Do Not Disturb work under the custom bar too (the stock replacement-bar facade gives widgets no service access, so `fedor.bar` lends its own) | `config/omarchy/plugins/fedor.indicators`, `config/omarchy/plugins/fedor.bar` |
 | **F1 in the bar**: race countdown, schedule, driver standings, latest result ([Jolpica](https://github.com/jolpica/jolpica-f1)) | `config/omarchy/plugins/fedor.f1` |
@@ -44,6 +50,12 @@ git clone https://github.com/fedorrodicev-lgtm/omarchy-setup ~/omarchy-setup
 
 `install.sh` copies `config/` into `~/.config` and `bin/` into `~/.local/bin`, saves any replaced files to `~/.config/dotfiles-backup-<timestamp>/`, and applies the theme.
 
+To also apply the Ferrari Plymouth/SDDM boot splash (requires `sudo` and rebuilds the initramfs):
+
+```bash
+omarchy plymouth set-by-theme ferrari
+```
+
 `bindings.lua` and `input.lua` are tailored to me (Telegram, VS Code, Happ, Russian keyboard layout). If you don't want them, remove them from `config/hypr/` before installing.
 
 ## Updating the repo
@@ -56,7 +68,7 @@ git commit -am "..."
 
 ## ASUS TUF F17 FX707VV
 
-The suspend wake-up fix for this laptop lives in a separate repo: [asus-tuf-fx707vv-suspend-fix](https://github.com/fedorrodicev-lgtm/asus-tuf-fx707vv-suspend-fix).
+The suspend wake-up and post-hibernate brightness fixes for this laptop live in a separate repo: [asus-tuf-fx707vv-suspend-fix](https://github.com/fedorrodicev-lgtm/asus-tuf-fx707vv-suspend-fix).
 
 ## Credits
 

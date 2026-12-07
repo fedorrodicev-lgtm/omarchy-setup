@@ -1,0 +1,120 @@
+#!/bin/bash
+
+# Use the custom Ferrari screensaver ONLY when the Ferrari theme is active.
+# On every other theme, delegate directly to stock Omarchy screensaver.
+current_theme=$(omarchy theme current 2>/dev/null | tr '[:upper:] ' '[:lower:]-')
+if [[ "$current_theme" != "ferrari" ]]; then
+  exec /usr/bin/omarchy-screensaver "$@"
+fi
+
+screensaver_in_focus() {
+  hyprctl activewindow -j | jq -e '.class == "org.omarchy.screensaver"' >/dev/null 2>&1
+}
+
+exit_screensaver() {
+  hyprctl eval 'hl.config({ cursor = { invisible = false } })' &>/dev/null || hyprctl keyword cursor:invisible false &>/dev/null || true
+  pkill -x ttfx 2>/dev/null
+  pkill -f '[o]rg.omarchy.screensaver' 2>/dev/null
+  exit 0
+}
+
+trap exit_screensaver SIGINT SIGTERM SIGHUP SIGQUIT
+
+bg_hex="120d0c"
+deep_hex="6e0d1c"
+accent_hex="c8102e"
+bright_hex="d92b3a"
+glint_hex="d9cdc8"
+art_file="$HOME/.config/omarchy/themes/ferrari/screensaver.txt"
+
+printf '\033]11;rgb:%s/%s/%s\007' "${bg_hex:0:2}" "${bg_hex:2:2}" "${bg_hex:4:2}"
+stty -echo 2>/dev/null
+
+hyprctl eval 'hl.config({ cursor = { invisible = true } })' &>/dev/null || hyprctl keyword cursor:invisible true &>/dev/null
+
+wait_for_terminal_resize() {
+  local deadline=$((SECONDS + 2))
+  while ((SECONDS < deadline)) && [[ $(stty size 2>/dev/null) == "24 80" ]]; do
+    sleep 0.02
+  done
+}
+
+wait_for_terminal_resize
+
+run_ferrari_effect() {
+  local common=(
+    -i "$art_file"
+    --terminal-background-color "#$bg_hex"
+    --frame-rate 120
+    --canvas-width 0
+    --canvas-height 0
+    --reuse-canvas
+    --anchor-canvas c
+    --anchor-text c
+    --no-eol
+    --no-restore-cursor
+  )
+
+  local effects=(sweep highlight spotlights waves wipe beams slide laseretch)
+  local pick="${effects[RANDOM % ${#effects[@]}]}"
+
+  case "$pick" in
+  sweep)
+    exec ttfx "${common[@]}" sweep \
+      --final-gradient-stops "$deep_hex" "$accent_hex" "$bright_hex" \
+      --final-gradient-direction vertical
+    ;;
+  highlight)
+    exec ttfx "${common[@]}" highlight \
+      --final-gradient-stops "$deep_hex" "$accent_hex" "$bright_hex" \
+      --final-gradient-direction diagonal
+    ;;
+  spotlights)
+    exec ttfx "${common[@]}" spotlights \
+      --final-gradient-stops "$deep_hex" "$accent_hex" "$bright_hex" \
+      --final-gradient-direction vertical
+    ;;
+  waves)
+    exec ttfx "${common[@]}" waves \
+      --wave-gradient-stops "$deep_hex" "$accent_hex" "$glint_hex" \
+      --final-gradient-stops "$deep_hex" "$accent_hex" "$bright_hex" \
+      --final-gradient-direction vertical
+    ;;
+  wipe)
+    exec ttfx "${common[@]}" wipe \
+      --final-gradient-stops "$deep_hex" "$accent_hex" "$bright_hex" \
+      --final-gradient-direction diagonal
+    ;;
+  beams)
+    exec ttfx "${common[@]}" beams \
+      --beam-gradient-stops "$glint_hex" "$bright_hex" "$deep_hex" \
+      --final-gradient-stops "$deep_hex" "$accent_hex" "$bright_hex" \
+      --final-gradient-direction vertical
+    ;;
+  slide)
+    exec ttfx "${common[@]}" slide \
+      --final-gradient-stops "$deep_hex" "$accent_hex" "$bright_hex" \
+      --final-gradient-direction vertical
+    ;;
+  laseretch)
+    exec ttfx "${common[@]}" laseretch \
+      --laser-gradient-stops "$glint_hex" "$bright_hex" "$accent_hex" \
+      --spark-gradient-stops "$glint_hex" "$bright_hex" "$deep_hex" \
+      --cool-gradient-stops "$bright_hex" "$accent_hex" \
+      --final-gradient-stops "$deep_hex" "$accent_hex" "$bright_hex"
+    ;;
+  esac
+}
+
+while true; do
+  run_ferrari_effect &
+  effect_pid=$!
+
+  while kill -0 "$effect_pid" 2>/dev/null; do
+    if read -n1 -t 1 || ! screensaver_in_focus; then
+      kill "$effect_pid" 2>/dev/null || true
+      exit_screensaver
+    fi
+  done
+  wait "$effect_pid" 2>/dev/null || true
+done

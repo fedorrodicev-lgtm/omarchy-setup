@@ -68,7 +68,7 @@
           "id": "fedor.tray"
         },
         {
-          "id": "omarchy.agents"
+          "id": "fedor.agents"
         },
         {
           "id": "omarchy.bluetooth"
@@ -85,7 +85,10 @@
         {
           "id": "omarchy.power"
         }
-      ]
+      ],
+      "centerBegin": [],
+      "centerEnd": [],
+      "tray": []
     },
     "position": "top",
     "transparent": false
