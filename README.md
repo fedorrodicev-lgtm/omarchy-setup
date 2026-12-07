@@ -14,7 +14,7 @@ Bar panels open like a liquid drop: it gathers under the icon, drips off the bar
 
 | Boot splash (Plymouth & SDDM) | Idle screensaver (Ferrari theme only) |
 |---|---|
-| ![Ferrari-styled Omarchy boot splash with Giallo Modena and Italian tricolore accent](screenshots/plymouth.jpg) | ![Minimalist Ferrari Prancing Horse Braille screensaver with Omarchy caption](screenshots/screensaver.jpg) |
+| ![Ferrari-styled Omarchy boot splash with Giallo Modena and Italian tricolore accent](screenshots/plymouth-boot.jpg) | ![Minimalist Ferrari Prancing Horse Braille screensaver with Omarchy caption](screenshots/screensaver.jpg) |
 
 ## What's inside
 
